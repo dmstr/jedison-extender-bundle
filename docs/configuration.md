@@ -76,7 +76,7 @@ dmstr_jedison_extender:
     resource: '@JedisonExtenderBundle/config/routes.yaml'
 ```
 
-A platform recipe may do this already (za7 applications, for example, get the import from the hrzg/za7-core recipe). Keep the routes without a prefix such as `/api`: front ends expect them at `/ui-extensions`, and an API firewall must not cover them.
+A platform recipe may do this already. Keep the routes without a prefix such as `/api`: front ends expect them at `/ui-extensions`, and an API firewall must not cover them.
 
 | Route name | Path | Method |
 |---|---|---|

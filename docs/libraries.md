@@ -28,7 +28,7 @@ Every extension lists what it ships in its manifest (`libraries`: name, version,
 
 ## A library the host already has
 
-An existing global is reused, never loaded twice and never reconfigured: a host that brings its own flatpickr keeps its instance, and the extension adds nothing. Where the bundle would tune a library after loading it (Ace's base path, Jodit's source view), it does so only when it loaded the library itself.
+An existing global is reused, never loaded twice and never reconfigured: a host that brings its own flatpickr keeps its instance, and the extension adds nothing. Where the bundle would tune a library after loading it (Ace's base path and workers, Jodit's source view), it does so only when it loaded the library itself.
 
 - **Raty** declares `class Raty` at the top level of a classic script, which creates a global binding but no property of `globalThis`. Its module therefore checks `typeof Raty`, as Jedison does.
 - **AMD loaders.** On a page with an AMD loader (`define.amd` is set, for example by RequireJS), UMD files register with the loader and do not set the global. The extension then throws an error that names the script and the loader, instead of leaving an editor that silently never resolves.

@@ -8,7 +8,7 @@ Serves [Jedison](https://github.com/germanbisurgi/jedison) form editors from a S
 
 ## Installation
 
-Requirements: PHP >= 8.4, Symfony 7 with FrameworkBundle, Routing and Yaml; in the front end Jedison 1.17 or newer (1.22.1 for the library extensions). No database. The collection-backed editors read Hydra collections, as API Platform serves them.
+Requirements: PHP >= 8.4, Symfony 7 with FrameworkBundle, HttpKernel, Routing and Yaml; in the front end Jedison 1.17 or newer (1.22.1 for the library extensions). No database. The collection-backed editors read Hydra collections, as API Platform serves them.
 
 ```bash
 composer require dmstr/jedison-extender-bundle
@@ -28,7 +28,7 @@ dmstr_jedison_extender:
     resource: '@JedisonExtenderBundle/config/routes.yaml'
 ```
 
-A platform recipe may import them already; za7 applications, for example, get them from the hrzg/za7-core recipe.
+A platform recipe may import them already.
 
 ## Configuration
 

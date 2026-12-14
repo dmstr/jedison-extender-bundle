@@ -25,7 +25,7 @@ The tests boot a minimal Symfony kernel (`tests/Support/TestKernel.php`: Framewo
 Guard tests discover what they check instead of listing it, so a new module is covered the day it is added:
 
 - `Bundle/ModuleSourceGuardTest.php`: the modules under `jx/*/*.js` and `jx/_shared/*.js` contain no non-ASCII letters, no German transliterations and no names of consuming applications; every directory with a `manifest.json` default-exports `register()` and exports no `name`, `version` or `jedison`; the discovered extensions are exactly `core` plus `Library::ALL`. Third-party code in `vendor/` is out of reach of the glob.
-- `Bundle/LibraryExtensionTest.php`: for every entry of `Library::ALL`, listing and manifest, every relative URL in its `index.js` resolves through the file route with the right content type, every servable file in `vendor/` is served, and a disabled library is invisible.
+- `Bundle/LibraryExtensionTest.php`: for every entry of `Library::ALL`, listing and manifest, every relative URL in its `index.js` resolves through the file route with the right content type, every servable file in `vendor/` is served, a disabled library is invisible, and the `jx/` library directories match `Library::ALL`.
 
 Layout under `tests/`: `Support/TestKernel.php` and `Support/KernelTestCase.php` (builds browsers against the kernel), `Fixtures/` with stand-in extension directories, and `Bundle/`, `Controller/` and `Service/` mirroring what they test. Use fixtures only for what the real `jx/` cannot show.
 
