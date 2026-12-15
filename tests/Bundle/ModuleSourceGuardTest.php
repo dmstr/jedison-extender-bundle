@@ -26,7 +26,7 @@ final class ModuleSourceGuardTest extends TestCase
     ];
 
     /** Names of applications and their front ends; the bundle is generic. */
-    private const CONSUMERS = ['fogu', 'mlr/', 'za7', 'hrzg', 'vue-'];
+    private const CONSUMERS = ['fogu', 'mlr/', 'za7', 'hrzg', 'vue-', 'flowable'];
 
     /**
      * Nothing shipped may carry a word of any language but English.

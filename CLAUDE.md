@@ -2,7 +2,7 @@
 
 # CLAUDE.md — dmstr/jedison-extender-bundle
 
-Guidance for Claude Code (and humans) working in this repository. Start with the [README](README.md) — it holds the contract, the configuration and the editor catalogue. What follows is only what the README does not say.
+Guidance for Claude Code (and humans) working in this repository. Start with the [README](README.md) and [docs/](docs/README.md) — they hold the contract, the configuration and the editor catalogue. What follows is only what the README does not say.
 
 ## What this is
 
@@ -24,13 +24,13 @@ Code, comments, docs and commit messages are English, like every `dmstr/*` repo.
 
 This is not style. A hardcoded German string works perfectly in the application it was written in and stays invisible until a *second* front end renders the same form — and by then getting it out costs a bundle release. That is exactly what happened before the extraction: every editor carried its wording inline, half of it in `ae`/`ue` transliteration.
 
-A consuming application can pin the rule cheaply by asserting that the served modules contain no non-ASCII **letters** — typography (`—`, `…`, `‹`, `›`, `▾`, `×`) is fine, umlauts and accents are not — plus a short list of the ASCII transliterations. One does, with both directions verified by mutation; the same check runs here as a guard test (see Tests).
+A consuming application can pin the rule cheaply by asserting that the served modules contain no non-ASCII **letters** — typography (`—`, `…`, `‹`, `›`, `▾`, `×`) is fine, umlauts and accents are not — plus a short list of the ASCII transliterations. One does, with both directions verified by mutation; the same check runs here as a guard test (see [docs/development.md](docs/development.md)).
 
 ## Libraries
 
 The list of switchable libraries lives in `Library::ALL` and nowhere else; configuration validation, the locator and the tests all read it. Vendored third-party code is written **only** by `bin/fetch-libraries` (recipes in `bin/libraries/`, version pinned with its npm integrity value) and never edited by hand. Third-party code always sits in a `vendor/` subdirectory of its extension, which is what keeps it out of the guard tests. A library's `index.js` never alters a global the host provided.
 
-Locales (`core.locales`) are validated against the files of `jx/<lib>/vendor/l10n/` at container build. A file that does not register under its own name is rejected by name, so a new flatpickr version needs that list re-checked (see README, "Notes per library"). Only the catalogue entry carries the locales, as one query parameter; delivery ignores the query, so ETags do not change. Do not add a second parameter without a reason: the module parses exactly this one.
+Locales (`core.locales`) are validated against the files of `jx/<lib>/vendor/l10n/` at container build. A file that does not register under its own name is rejected by name, so a new flatpickr version needs that list re-checked (see [docs/libraries.md](docs/libraries.md#flatpickr)). Only the catalogue entry carries the locales, as one query parameter; delivery ignores the query, so ETags do not change. Do not add a second parameter without a reason: the module parses exactly this one.
 
 ## Versioning
 
@@ -40,24 +40,7 @@ The version comes from the **git tag**, never from `composer.json` — there is 
 
 ## Tests
 
-```bash
-composer install
-vendor/bin/phpunit
-```
-
-There is no PHP on some development hosts; run the suite in a `php:8.5-cli` container with the repository mounted at `/app` instead. The suite needs no database and no browser.
-
-Layout under `tests/`: `Support/TestKernel.php` is the smallest application that can host the bundle (FrameworkBundle plus this bundle) and is configurable per test — enabled libraries, extra `paths`, and a fixture standing in for the bundle's own `jx/`; `Support/KernelTestCase.php` builds browsers against it. `Fixtures/` holds the stand-in extension directories. `Bundle/`, `Controller/` and `Service/` mirror what they test.
-
-Guard tests, which discover what they check instead of listing it so a new module is covered the day it is added: the shipped modules are English only (no non-ASCII letters, no German transliterations) and name no consumer. They glob `jx/*/*.js` and `jx/_shared/*.js` — the modules this repository owns — and leave `vendor/` out by construction, because third-party code is not ours to police.
-
-The entry-module contract (default export of `register()`, no exported `name`, `version` or `jedison` — those live in `manifest.json` only) is checked in `Bundle/ModuleSourceGuardTest.php` for every directory under `jx/` that has a `manifest.json`, discovered by scanning; a second test pins the discovered set to `core` plus `Library::ALL`. A new editor therefore needs no test change beyond its entry in `Library::ALL`.
-
-`Bundle/LibraryExtensionTest.php` runs over the REAL `jx/` directory for every entry of `Library::ALL`: listing and manifest, every relative URL in an `index.js` resolves through the file route with the right content type, every servable file in `vendor/` is served, a disabled library is invisible, and the directories match the list. Use fixtures only for what the real directory cannot show.
-
-Locale tests: `Bundle/ConfigurationTest.php` (every rejection and normalisation rule), `Controller/LocaleCatalogueTest.php` (catalogue, delivery, ETag, and a counter-check that a changed configuration does not reuse a stale kernel cache) and `Bundle/FlatpickrLocaleModuleTest.php` (source patterns of the module, since there is no browser). `TestKernel` takes the locales as 4th argument and `KernelTestCase::kernel(..., array $locales = [])` / `realClient(array $editors = [], array $locales = [])` pass them on. The locales must be part of the kernel's fingerprint (its cache directory): otherwise two tests with different locales share one compiled container and the second silently runs against the first one's configuration.
-
-**Every new behaviour ships with a test**, and a fix with a test that fails without it.
+See [docs/development.md](docs/development.md) for running the suite, its layout and the guard tests. **Every new behaviour ships with a test**, and a fix with a test that fails without it.
 
 ## Naming a consumer
 

@@ -4,18 +4,19 @@
  * Loads the options of a form field from an API collection, and RELOADS them
  * whenever a field the collection URL depends on changes.
  *
- * This is the mechanism ADR 0009 left open (follow-up 2): a cascading selection
- * where one field determines the next field's list — Landkreis -> Gemeinden ->
- * Reviere. It is deliberately client-side: the catalogue never enters the
- * process (ADR 0009, decision 2), so it leaves no trace in the engine history,
- * needs no credentials in the deployment artefact, and the user's Kreis scope
+ * This is the mechanism behind a cascading selection, where one field
+ * determines the next field's list — region -> districts -> sites. It is
+ * deliberately client-side: the catalogue never enters the server-side form
+ * state, so it leaves no trace in a workflow engine's history, needs no
+ * credentials in the deployment artefact, and the user's own access scope
  * applies because the request goes through the normal HTTP layer.
  *
  * Schema contract, all read off the node that carries `x-collection` (for an
  * array field that is `items`):
  *
  *   x-collection            URL, may contain `{{ alias.value }}` placeholders
- *   x-watch                 { alias: '#/absolute/instance/path' }
+ *   x-watch                 { alias: 'relative/instance/path' }, see
+ *                           resolveInstancePath()
  *   x-label-property        member property shown to the user
  *   x-value-property        member property stored as the value
  *   x-collection-page-size  optional, default 200
@@ -24,17 +25,17 @@
  * TWO THINGS HERE ARE LOAD-BEARING, both of which produce a WRONG BUT PLAUSIBLE
  * list when removed rather than an error:
  *
- * 1. Placeholders must be DOTTED (`{{ gemeinden.value }}`). The server-side
- *    Dmstr\Flowable\Schema\ProcessVariablePlaceholderResolver rewrites every
- *    string of the schema, but its regex matches bare identifiers only — a dot
- *    makes the token unreachable for it. Written bare, and with a process
- *    variable of the same name in scope, the server substitutes it first; for an
- *    ARRAY variable `stringify()` yields the empty string, so the client would
- *    receive `?gemeindeAgs=` and load the whole catalogue.
+ * 1. Placeholders must be DOTTED (`{{ districts.value }}`). A server that
+ *    substitutes its own variables into every string of the schema typically
+ *    matches bare identifiers only — a dot makes the token unreachable for it.
+ *    Written bare, and with a server-side variable of the same name in scope,
+ *    the server substitutes it first; an ARRAY variable stringified to the
+ *    empty string means the client would receive `?districtCodes=` and load
+ *    the whole catalogue.
  *
  * 2. Every alias referenced in the template is IMPLICITLY REQUIRED. If any of
  *    them is blank, no request is made at all. Without that guard an empty
- *    selection compiles to `?gemeindeAgs=` — which, under the usual
+ *    selection compiles to `?districtCodes=` — which, under the usual
  *    "empty means unfiltered" semantics, is again the whole catalogue. A server
  *    should close the same hole from the other end and treat a filter that is
  *    present but empty as an empty set, not as no filter at all.
@@ -107,8 +108,8 @@ export function compileCollectionUrl (Jedison, template, watchedData) {
  *
  * Members without a value property are DROPPED and counted: rendering an option
  * whose value is `undefined` would store `undefined` on selection, which looks
- * like a data problem much later. `Landkreis.externeNummer` is nullable, so this
- * is a real case, not a hypothetical one.
+ * like a data problem much later. Nullable value properties make this a real
+ * case, not a hypothetical one.
  *
  * @param {object[]} members
  * @param {object} node the schema node carrying x-label-property/x-value-property
@@ -147,16 +148,16 @@ export function mapMembers (members, node) {
  * Turns an `x-watch` target into an instance path valid in THIS document.
  *
  * The same schema is rendered in two shapes. Standalone its fields sit at the
- * root, so `gemeinden` means `#/gemeinden`. Wrapped by a host that puts form
- * fields inside an envelope — as the Flowable bundle does with `variables` —
- * the very same field becomes `#/variables/gemeinden`. A schema hard-coding
+ * root, so `districts` means `#/districts`. Wrapped by a host that puts form
+ * fields inside an envelope, for example under `variables`, the very same
+ * field becomes `#/variables/districts`. A schema hard-coding
  * either form is broken in the other, and broken SILENTLY: watching a path that
  * does not exist never fires, so the dependent list simply never reloads.
  *
  * A relative target is therefore resolved against the editor's own position;
  * an absolute one (`#/…`) is honoured as written.
  *
- * @param {string} ownPath the editor instance's path, e.g. `#/variables/revierIds`
+ * @param {string} ownPath the editor instance's path, e.g. `#/variables/siteIds`
  * @param {string} target  the `x-watch` value
  * @returns {string}
  */
